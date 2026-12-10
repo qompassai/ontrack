@@ -1,5 +1,8 @@
 pub mod controller;
 
+#[cfg(feature = "mcp")]
+pub mod mcp_bridge;
+
 #[cfg(target_os = "android")]
 pub mod gps;
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  mcpQa flavor manifest overlay: declares the QA activity. This
+  file is merged ONLY into the mcpQa flavor; the store flavor's
+  manifest never sees it. The activity is exported so the QA gate
+  can be launched with `adb shell am start`.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:networkSecurityConfig="@xml/mcp_network_security_config">
+        <activity
+            android:name="ai.qompass.ontrack.mcp.McpQaActivity"
+            android:exported="true"
+            android:label="OnTrack MCP QA" />
+    </application>
+</manifest>

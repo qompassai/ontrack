@@ -1,0 +1,39 @@
+[package]
+name        = "ontrack-mcp"
+version     = { workspace = true }
+edition     = { workspace = true }
+license     = { workspace = true }
+authors     = { workspace = true }
+description = "OnTrack MCP server — rmcp, modern-era (2026-07-28) only, over ontrack-core"
+
+[lib]
+name = "ontrack_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ontrack-mcp"
+path = "src/main.rs"
+
+[dependencies]
+ontrack-core = { path = "../ontrack-core" }
+
+# Fleet pin per the D-113 standardization program: rmcp 3.8.0 (latest on
+# crates.io at build start, 2026-10-27), modern era only. The server
+# advertises exactly one protocol version: 2026-07-28.
+rmcp         = { version = "3.8.0", features = [
+    "schemars",
+    "transport-io",
+    "transport-streamable-http-server",
+] }
+axum         = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+
+tokio        = { workspace = true }
+tokio-util   = "0.7"
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+anyhow       = { workspace = true }
+log          = { workspace = true }
+env_logger   = { workspace = true }
+
+[dev-dependencies]
+reqwest      = { workspace = true }

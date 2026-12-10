@@ -17,9 +17,16 @@ path = "src/preview_main.rs"
 [features]
 default = []
 voice   = ["ontrack-core/voice"]
+# MCP bridge (D-118): in-process ontrack-mcp server (rmcp, modern era
+# only) behind the JNI/Kotlin QA surface. OFF by default — the
+# store/release cdylib contains no MCP code unless this is enabled.
+mcp     = ["dep:ontrack-mcp", "dep:tokio", "dep:tokio-util"]
 
 [dependencies]
 ontrack-core    = { path = "../ontrack-core" }
+ontrack-mcp     = { path = "../ontrack-mcp", optional = true }
+tokio           = { workspace = true, optional = true }
+tokio-util      = { version = "0.7", optional = true }
 
 slint           = { workspace = true }
 anyhow          = { workspace = true }

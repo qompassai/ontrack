@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  mcpQa flavor only: the in-process MCP endpoint is loopback HTTP.
+  Android's default policy blocks cleartext even to 127.0.0.1 at
+  targetSdk 36, so this config permits cleartext to loopback ONLY
+  — two literal hosts, no subdomains, nothing else. The endpoint
+  additionally requires the bearer token. The store flavor has no
+  such config and keeps the platform default (no cleartext).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
