@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "ai.qompass/identity": {
+        "about": "https://qompass.ai/about",
+        "contact": "mailto:map@qompass.ai",
+        "githubOrganization": "https://github.com/qompassai",
+        "huggingFace": "https://huggingface.co/qompass",
+        "mcpCatalog": "https://qompass.ai/solutions/mcp-servers/",
+        "orcid": "https://orcid.org/0000-0002-0302-4812",
+        "publisher": "Qompass AI",
+        "zenodoCommunity": "https://zenodo.org/communities/qompassai"
+      },
+      "ai.qompass/ontrack/generated-from": {
+        "date": "2026-12-11",
+        "generator": "gunsmith 0.6.0",
+        "sourceCommit": "dfe8cd0"
+      }
+    }
+  },
+  "description": "OnTrack route optimization over MCP: parse stop lists, geocode stops, build distance matrices, optimize routes, and export route CSVs, with a live MCP Apps status board.",
+  "name": "ai.qompass/ontrack",
+  "packages": [
+    {
+      "identifier": "ontrack-mcp",
+      "registryType": "cargo",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.2.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/qompassai/ontrack"
+  },
+  "title": "OnTrack",
+  "version": "0.2.0",
+  "websiteUrl": "https://github.com/qompassai/ontrack"
+}

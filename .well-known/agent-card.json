@@ -1,0 +1,68 @@
+{
+  "capabilities": {
+    "extensions": [
+      {
+        "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
+        "params": {
+          "generatedFrom": {
+            "date": "2026-12-11",
+            "generator": "gunsmith 0.6.0",
+            "sourceCommit": "dfe8cd0"
+          },
+          "implementation": "rmcp",
+          "interface": "mcp",
+          "invocation": {
+            "args": [],
+            "command": "/opt/ontrack/bin/ontrack-mcp",
+            "protocolEra": "2026-07-28",
+            "transport": "stdio"
+          },
+          "registryName": "ai.qompass/ontrack",
+          "tools": [
+            "app_status",
+            "distance_matrix",
+            "export_route_csv",
+            "geocode_stops",
+            "optimize_route",
+            "parse_stop_file"
+          ]
+        },
+        "required": false,
+        "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      }
+    ],
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "description": "OnTrack is Qompass AI's route-optimization server: it turns a list of stops into an optimized route over ontrack-core — parse stop files, geocode stops, build distance matrices, solve the route, and export it as CSV — and reports live application status through app_status, which also carries the MCP Apps status board (ui://ontrack-mcp/status-board) rendered from the same snapshot. Modern MCP era only (protocol 2026-07-28); a loopback Streamable HTTP mode with bearer auth serves the mobile bridge. This card is a discovery record and capability manifest; OnTrack does not expose an A2A endpoint.",
+  "documentationUrl": "https://github.com/qompassai/ontrack",
+  "name": "OnTrack",
+  "provider": {
+    "organization": "Qompass AI",
+    "url": "https://qompass.ai"
+  },
+  "skills": [
+    {
+      "description": "app_status: Report the OnTrack app/server state: versions, the protocol versions offered (app_status, distance_matrix, export_route_csv, geocode_stops, optimize_route, parse_stop_file).",
+      "id": "ontrack-surface",
+      "name": "ontrack surface",
+      "tags": [
+        "mcp"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "https://qompass.ai/extensions/mcp-interface/v1",
+      "protocolVersion": "1.0",
+      "url": "/opt/ontrack/bin/ontrack-mcp"
+    }
+  ],
+  "version": "0.2.0"
+}
