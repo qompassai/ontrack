@@ -20,6 +20,7 @@
 //! [`http`]). The HTTP transport additionally requires per-request
 //! protocol metadata (stateless modern requests only).
 
+pub mod app;
 pub mod auth;
 pub mod http;
 
@@ -30,8 +31,13 @@ use std::sync::Arc;
 use anyhow::Result;
 use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
-    model::{ProtocolVersion, ServerCapabilities, ServerConfig},
-    schemars, tool, tool_handler, tool_router, ErrorData, ServerHandler, ServiceExt,
+    model::{
+        ListResourcesResult, PaginatedRequestParams, ProtocolVersion, ReadResourceRequestParams,
+        ReadResourceResponse, ServerCapabilities, ServerConfig,
+    },
+    schemars,
+    service::RequestContext,
+    tool, tool_handler, tool_router, ErrorData, RoleServer, ServerHandler, ServiceExt,
 };
 use serde::{Deserialize, Serialize};
 
@@ -291,24 +297,14 @@ impl OnTrackMcp {
             settings: Arc::new(settings),
         }
     }
-}
 
-impl Default for OnTrackMcp {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-#[tool_router]
-impl OnTrackMcp {
-    #[tool(
-        description = "Report the OnTrack app/server state: versions, the protocol versions offered (2026-07-28 only), the tool inventory, and a non-secret settings summary."
-    )]
-    async fn app_status(
-        &self,
-    ) -> Result<rmcp::handler::server::wrapper::Json<AppStatusResult>, ErrorData> {
+    /// The `app_status` snapshot, shared by the tool and the MCP
+    /// Apps status board ([`app`]) so the two surfaces can never
+    /// drift: same settings read, same shape, same values.
+    #[must_use]
+    pub fn status_snapshot(&self) -> AppStatusResult {
         let s = &self.settings;
-        Ok(rmcp::handler::server::wrapper::Json(AppStatusResult {
+        AppStatusResult {
             app: "OnTrack".to_string(),
             server_name: "ontrack-mcp".to_string(),
             server_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -320,7 +316,26 @@ impl OnTrackMcp {
                 arcgis_item_id_configured: !s.arcgis_item_id.is_empty(),
                 whisper_model: s.whisper_model.clone(),
             },
-        }))
+        }
+    }
+}
+
+impl Default for OnTrackMcp {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[tool_router]
+impl OnTrackMcp {
+    #[tool(
+        description = "Report the OnTrack app/server state: versions, the protocol versions offered (2026-07-28 only), the tool inventory, and a non-secret settings summary.",
+        meta = crate::app::tool_ui_meta()
+    )]
+    async fn app_status(
+        &self,
+    ) -> Result<rmcp::handler::server::wrapper::Json<AppStatusResult>, ErrorData> {
+        Ok(rmcp::handler::server::wrapper::Json(self.status_snapshot()))
     }
 
     #[tool(
@@ -530,7 +545,12 @@ impl OnTrackMcp {
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for OnTrackMcp {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+        let mut capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .build();
+        capabilities.extensions = Some(crate::app::extension_capabilities());
+        ServerConfig::new(capabilities)
             .with_server_info(rmcp::model::Implementation::new(
                 "ontrack-mcp",
                 env!("CARGO_PKG_VERSION"),
@@ -550,6 +570,45 @@ impl ServerHandler for OnTrackMcp {
     /// with UNSUPPORTED_PROTOCOL_VERSION (-32022) by design.
     fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {
         Cow::Borrowed(&[PROTOCOL_VERSION])
+    }
+
+    /// The one Apps surface: the status board. Served whether or
+    /// not the client negotiated the extension (structural
+    /// degradation — the page enhances the tool, never gates it).
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        Ok(ListResourcesResult {
+            resources: vec![crate::app::status_board_resource()],
+            ..Default::default()
+        })
+    }
+
+    /// Render the status board from a fresh `app_status` snapshot.
+    /// The render touches only the in-memory settings snapshot: no
+    /// network, no filesystem, no geocoder or solver calls.
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        if request.uri != crate::app::STATUS_BOARD_URI {
+            return Err(invalid(format!("unknown resource: {}", request.uri)));
+        }
+        let snapshot = serde_json::to_value(self.status_snapshot())
+            .map_err(|e| internal(format!("status snapshot failed to serialize: {e}")))?;
+        let html = crate::app::render_status_board(&snapshot);
+        Ok(rmcp::model::ReadResourceResult::new(vec![
+            rmcp::model::ResourceContents::TextResourceContents {
+                uri: crate::app::STATUS_BOARD_URI.to_string(),
+                mime_type: Some(crate::app::APPS_MIME_TYPE.to_string()),
+                text: html,
+                meta: Some(crate::app::resource_meta()),
+            },
+        ])
+        .into())
     }
 }
 
