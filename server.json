@@ -13,9 +13,9 @@
         "zenodoCommunity": "https://zenodo.org/communities/qompassai"
       },
       "ai.qompass/ontrack/generated-from": {
-        "date": "2026-12-10",
-        "generator": "gunsmith 0.5.0",
-        "sourceCommit": "f0e0694"
+        "date": "2026-12-12",
+        "generator": "gunsmith 0.7.0",
+        "sourceCommit": "038c477"
       }
     }
   },
