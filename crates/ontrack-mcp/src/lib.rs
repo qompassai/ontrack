@@ -330,7 +330,14 @@ impl Default for OnTrackMcp {
 impl OnTrackMcp {
     #[tool(
         description = "Report the OnTrack app/server state: versions, the protocol versions offered (2026-07-28 only), the tool inventory, and a non-secret settings summary.",
-        meta = crate::app::tool_ui_meta()
+        meta = crate::app::tool_ui_meta(),
+        annotations(
+            title = "App status",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     async fn app_status(
         &self,
@@ -339,7 +346,14 @@ impl OnTrackMcp {
     }
 
     #[tool(
-        description = "Parse a stop-list file (CSV or spreadsheet) into an address list, using the app's own parser."
+        description = "Parse a stop-list file (CSV or spreadsheet) into an address list, using the app's own parser.",
+        annotations(
+            title = "Parse stop file",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     async fn parse_stop_file(
         &self,
@@ -358,7 +372,14 @@ impl OnTrackMcp {
     }
 
     #[tool(
-        description = "Geocode addresses to coordinates with the app's geocoders (Nominatim, or Google when requested and configured). Network-backed; unresolved addresses are reported, not dropped."
+        description = "Geocode addresses to coordinates with the app's geocoders (Nominatim, or Google when requested and configured). Network-backed; unresolved addresses are reported, not dropped.",
+        annotations(
+            title = "Geocode stops",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = true
+        )
     )]
     async fn geocode_stops(
         &self,
@@ -404,7 +425,14 @@ impl OnTrackMcp {
     }
 
     #[tool(
-        description = "Build the pairwise distance matrix for resolved stops with the app's matrix backends. Haversine is offline and deterministic."
+        description = "Build the pairwise distance matrix for resolved stops with the app's matrix backends. Haversine is offline and deterministic.",
+        annotations(
+            title = "Distance matrix",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = true
+        )
     )]
     async fn distance_matrix(
         &self,
@@ -434,7 +462,14 @@ impl OnTrackMcp {
     }
 
     #[tool(
-        description = "Optimize a route end-to-end — the app's controller pipeline: distance matrix, TSP solve (nearest-neighbor + 2-opt), and navigation links for the ordered stops. Deterministic under the haversine backend."
+        description = "Optimize a route end-to-end — the app's controller pipeline: distance matrix, TSP solve (nearest-neighbor + 2-opt), and navigation links for the ordered stops. Deterministic under the haversine backend.",
+        annotations(
+            title = "Optimize route",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = true
+        )
     )]
     async fn optimize_route(
         &self,
@@ -501,7 +536,14 @@ impl OnTrackMcp {
     }
 
     #[tool(
-        description = "Export an ordered route to CSV using the app's exporter. Refuses to overwrite an existing file."
+        description = "Export an ordered route to CSV using the app's exporter. Refuses to overwrite an existing file.",
+        annotations(
+            title = "Export route CSV",
+            read_only_hint = false,
+            destructive_hint = false,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
     )]
     async fn export_route_csv(
         &self,
