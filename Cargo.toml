@@ -5,6 +5,7 @@ members = [
     "crates/ontrack-core",
     "crates/ontrack-desktop",
     "crates/ontrack-mobile",
+    "crates/ontrack-mcp",
 ]
 
 [workspace.package]

@@ -27,6 +27,22 @@ pub fn wire(ui: &AppWindow) -> Result<()> {
         ui.set_arcgis_item_id(s.settings.arcgis_item_id.clone().into());
     }
 
+    // MCP bridge (feature `mcp`, D-118): on desktop/preview builds an
+    // operator-provided ONTRACK_MCP_TOKEN starts the in-process MCP
+    // server (loopback, token-gated). On Android the Kotlin QA layer
+    // starts it through the JNI bridge instead. Absent a token,
+    // nothing listens — the surface is opt-in by construction.
+    #[cfg(feature = "mcp")]
+    {
+        match std::env::var("ONTRACK_MCP_TOKEN") {
+            Ok(token) if !token.is_empty() => match crate::mcp_bridge::start(&token) {
+                Ok(port) => log::info!("ontrack mcp bridge on 127.0.0.1:{port}"),
+                Err(e) => log::error!("ontrack mcp bridge failed to start: {e}"),
+            },
+            _ => log::info!("ontrack mcp bridge idle (ONTRACK_MCP_TOKEN unset)"),
+        }
+    }
+
     {
         let ui_weak = ui.as_weak();
         let shared = shared.clone();

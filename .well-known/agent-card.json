@@ -5,9 +5,9 @@
         "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
         "params": {
           "generatedFrom": {
-            "date": "2026-12-11",
-            "generator": "gunsmith 0.6.0",
-            "sourceCommit": "dfe8cd0"
+            "date": "2026-12-10",
+            "generator": "gunsmith 0.5.0",
+            "sourceCommit": "f0e0694"
           },
           "implementation": "rmcp",
           "interface": "mcp",
@@ -49,7 +49,7 @@
   },
   "skills": [
     {
-      "description": "app_status: Report the OnTrack app/server state: versions, the protocol versions offered (app_status, distance_matrix, export_route_csv, geocode_stops, optimize_route, parse_stop_file).",
+      "description": "app_status: Report the OnTrack app/server state: versions, the protocol versions offered (2026-07-28 only), the tool inventory, and a non-secret settings summary; distance_matrix: Build the pairwise distance matrix for resolved stops with the app's matrix backends; export_route_csv: Export an ordered route to CSV using the app's exporter; geocode_stops: Geocode addresses to coordinates with the app's geocoders (Nominatim, or Google when requested and configured); optimize_route: Optimize a route end-to-end — the app's controller pipeline: distance matrix, TSP solve (nearest-neighbor + 2-opt), and navigation links for the ordered stops; parse_stop_file: Parse a stop-list file (CSV or spreadsheet) into an address list, using the app's own parser (app_status, distance_matrix, export_route_csv, geocode_stops, optimize_route, parse_stop_file).",
       "id": "ontrack-surface",
       "name": "ontrack surface",
       "tags": [
