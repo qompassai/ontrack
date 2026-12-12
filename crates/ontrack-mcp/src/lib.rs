@@ -594,7 +594,7 @@ impl ServerHandler for OnTrackMcp {
         capabilities.extensions = Some(crate::app::extension_capabilities());
         ServerConfig::new(capabilities)
             .with_server_info(rmcp::model::Implementation::new(
-                "ontrack-mcp",
+                "OnTrack",
                 env!("CARGO_PKG_VERSION"),
             ))
             .with_protocol_version(PROTOCOL_VERSION)
