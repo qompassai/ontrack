@@ -2,6 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
+      "ai.qompass/ontrack": {
+        "agentCard": ".well-known/agent-card.json"
+      },
       "ai.qompass/identity": {
         "about": "https://qompass.ai/about",
         "contact": "mailto:map@qompass.ai",
