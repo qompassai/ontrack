@@ -20,6 +20,20 @@ unset CARGO_BUILD_RUSTFLAGS
 unset CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS
 unset CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_RUSTFLAGS
 export CARGO_ENCODED_RUSTFLAGS=""
+
+# SOURCE_DATE_EPOCH hygiene (defect of record, 2026-11-12): clang
+# rejects a set-but-empty SOURCE_DATE_EPOCH outright ("environment
+# variable 'SOURCE_DATE_EPOCH' ('') must be a non-negative decimal
+# integer"), and an empty value can ride in from a caller's
+# environment (fdroidserver exports this variable for reproducible
+# builds; a driver shell may carry it empty). An empty value is
+# invalid for every consumer, so drop it here, at the route's own
+# boundary. A valid value is preserved untouched: reproducible
+# builds depend on it.
+if [ "${SOURCE_DATE_EPOCH+set}" = "set" ] && [ -z "$SOURCE_DATE_EPOCH" ]; then
+    unset SOURCE_DATE_EPOCH
+    echo "→ SOURCE_DATE_EPOCH was set-but-empty; unset (clang rejects an empty value)"
+fi
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
 command -v cargo > /dev/null || {
