@@ -87,3 +87,7 @@ massif.out.*
 
 # repomap codebase map (generated; never commit)
 .repomap.txt
+
+# SCIP index (generated on demand by `just scip`; never committed)
+index.scip
+.scip/
