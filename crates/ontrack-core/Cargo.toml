@@ -25,6 +25,7 @@ url          = { workspace = true }
 urlencoding  = { workspace = true }
 log          = { workspace = true }
 dotenvy      = { workspace = true }
+toml         = "0.9"
 
 cpal         = { workspace = true, optional = true }
 hound        = { workspace = true, optional = true }

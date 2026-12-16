@@ -4484,6 +4484,7 @@ dependencies = [
  "serde_json",
  "thiserror 1.0.69",
  "tokio",
+ "toml",
  "url",
  "urlencoding",
  "whisper-rs",
